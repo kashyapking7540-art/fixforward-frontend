@@ -1,7 +1,7 @@
 import {useState,type FormEvent} from "react";
 import {ArrowLeft, Bot, Send, User} from "lucide-react";
 import {Link} from "react-router-dom";
-import {conversationApi} from "../api/client";
+import {conversationApi, lifecycleApi, type LifecycleExplanationRecord} from "../api/client";
 import {useAuth} from "../auth/AuthContext";
 
 type Message={role:"user"|"assistant";content:string};
@@ -12,6 +12,10 @@ export function AssistantPage(){
   const [question,setQuestion]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [assessmentId,setAssessmentId]=useState("");
+  const [explanation,setExplanation]=useState<LifecycleExplanationRecord|null>(null);
+  const [loadingExplanation,setLoadingExplanation]=useState(false);
+  const [explanationError,setExplanationError]=useState("");
   async function submit(event:FormEvent){
     event.preventDefault();
     const text=question.trim();
@@ -27,6 +31,16 @@ export function AssistantPage(){
       setError(reason instanceof Error?reason.message:"The assistant could not complete your request. Please try again.");
     }finally{setBusy(false);}
   }
+  async function explainAssessment(event:FormEvent){
+    event.preventDefault();
+    if(!token||!assessmentId.trim()||loadingExplanation)return;
+    setLoadingExplanation(true);setExplanationError("");setExplanation(null);
+    try{
+      setExplanation(await lifecycleApi.explain(assessmentId.trim(),token));
+    }catch(reason){
+      setExplanationError(reason instanceof Error?reason.message:"Unable to get an authorised lifecycle explanation.");
+    }finally{setLoadingExplanation(false);}
+  }
   return <section className="assistant-page">
     <Link className="back-link" to="/"><ArrowLeft size={16}/> Dashboard</Link>
     <header className="feature-heading"><div><p className="eyebrow">CUSTOMER WORKSPACE</p><h1>FixForward assistant</h1><p>Ask a question and continue the conversation using your authenticated customer session.</p></div></header>
@@ -41,5 +55,28 @@ export function AssistantPage(){
       <textarea id="assistant-question" rows={3} maxLength={2000} value={question} onChange={event=>setQuestion(event.target.value)} placeholder="What would you like to know?" disabled={busy}/>
       <div className="assistant-composer-footer"><small>{question.length}/2000</small><button className="primary-button" type="submit" disabled={busy||!question.trim()||!token}>{busy?"Sending…":<><Send size={15}/> Send question</>}</button></div>
     </form>
+    <section className="panel lifecycle-form-panel">
+      <p className="eyebrow">AUTHORISED CONTEXT</p>
+      <h2>Explain a lifecycle assessment</h2>
+      <form className="product-form" onSubmit={explainAssessment}>
+        <label>Lifecycle assessment ID
+          <input required value={assessmentId} onChange={event=>setAssessmentId(event.target.value)}
+            placeholder="Assessment UUID"/>
+        </label>
+        <button className="primary-button" disabled={loadingExplanation||!assessmentId.trim()||!token}>
+          {loadingExplanation?"Requesting explanation…":"Explain assessment"}
+        </button>
+      </form>
+      {explanationError&&<div className="alert" role="alert">{explanationError}</div>}
+      <p className="muted">Use the assessment ID shown after a lifecycle calculation or from a saved assessment link.</p>
+      {explanation&&<div className="ai-explanation">
+        <h3>Assessment guidance</h3>
+        <p>{explanation.summary}</p>
+        {explanation.optionExplanations.map(item=>
+          <p key={item.type}><strong>{item.type.replaceAll("_"," ")}:</strong> {item.explanation}</p>)}
+        {explanation.limitations.map((item,index)=><p className="muted" key={index}>{item}</p>)}
+        <small>{explanation.disclaimer}</small>
+      </div>}
+    </section>
   </section>;
 }

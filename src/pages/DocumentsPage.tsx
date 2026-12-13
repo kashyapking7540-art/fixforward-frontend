@@ -90,6 +90,21 @@ export function DocumentsPage() {
     finally{setSaving(false);}
   }
 
+  async function download(record:DocumentRecord){
+    if(!token)return;
+    setError("");setNotice("");
+    try{
+      const result=await documentApi.download(record.id,token);
+      const url=URL.createObjectURL(result.blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download=result.filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      setNotice("Document download started.");
+    }catch(e){setError(e instanceof Error?e.message:"Unable to download this document.");}
+  }
+
   return <section className="feature-page">
     <p className="eyebrow">DOCUMENT WORKSPACE</p>
     <div className="feature-heading"><div><h1>Documents</h1><p>Upload invoices and warranties, review AI-extracted information and confirm only what you approve.</p></div><button className="secondary-button" onClick={()=>void load()} disabled={loading}>Refresh</button></div>
@@ -113,6 +128,8 @@ export function DocumentsPage() {
           <div><h3>{doc.originalFileName}</h3><p>{doc.documentType.replaceAll("_"," ")} · {doc.uploadStatus}</p><small>OCR: {doc.ocrStatus} · Extraction: {doc.extractionStatus}</small></div>
           {(doc.documentType==="INVOICE"||doc.documentType==="WARRANTY")&&doc.uploadStatus==="COMPLETED"&&doc.extractionStatus!=="CONFIRMED"&&
             <button className="secondary-button" disabled={workingId===doc.id} onClick={()=>void extract(doc)}>{workingId===doc.id?"Processing…":"Extract details"}</button>}
+          {doc.uploadStatus==="COMPLETED"&&
+            <button className="text-button" onClick={()=>void download(doc)}>Download</button>}
         </article>)}</div>}
       </section>
     </div>

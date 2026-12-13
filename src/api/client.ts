@@ -147,7 +147,19 @@ export const documentApi = {
     "/api/v1/documents/"+encodeURIComponent(id)+"/extract-structured",{method:"POST"},token),
   confirm:(id:string,fields:Record<string,string|number|null>,token:string)=>apiRequest<DocumentConfirmation>(
     "/api/v1/documents/"+encodeURIComponent(id)+"/confirm-extraction",
-    {method:"POST",body:JSON.stringify({fields})},token)
+    {method:"POST",body:JSON.stringify({fields})},token),
+  download:async(id:string,token:string)=>{
+    const response=await fetch(apiBaseUrl+"/api/v1/documents/"+encodeURIComponent(id)+"/download",{
+      headers:{Authorization:"Bearer "+token}
+    });
+    if(!response.ok){
+      const payload=await response.json().catch(()=>null) as {message?:string;detail?:string}|null;
+      throw new ApiError(response.status,payload?.message??payload?.detail??("Download failed ("+response.status+")"));
+    }
+    const disposition=response.headers.get("Content-Disposition");
+    const filenameMatch=disposition?.match(/filename="?([^";]+)"?/i);
+    return {blob:await response.blob(),filename:filenameMatch?.[1]??"fixforward-document"};
+  }
 };
 
 export interface QuotationItemRecord {

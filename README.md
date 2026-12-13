@@ -8,6 +8,11 @@ Customer-facing React application for FixForward, built using React, TypeScript,
 - Customer-only authenticated route guard.
 - In-memory access-token handling; tokens are not persisted in browser storage.
 - Customer dashboard and navigation for products, documents, repair requests, quotations, lifecycle decisions and AI assistant.
+- Product Passport registration and history views.
+- Invoice/warranty upload, OCR extraction, customer-confirmed extraction review and private document download.
+- Repair request submission, repair attachments and customer request-history detail.
+- Quotation comparison, itemised totals, AI analysis and customer acceptance.
+- Lifecycle assessment creation and customer-owned AI explanation.
 - Typed API client with consistent network and HTTP error handling.
 - Responsive customer-facing layout and form validation.
 - Vitest component tests, Playwright browser smoke tests, ESLint, TypeScript build and GitHub Actions CI.
