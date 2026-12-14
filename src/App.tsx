@@ -5,6 +5,7 @@ import {AppShell} from "./components/AppShell";
 import {DashboardPage} from "./pages/DashboardPage";
 import {LoginPage} from "./pages/LoginPage";
 import {RegisterPage} from "./pages/RegisterPage";
+import {ProviderAccountRegistrationPage} from "./pages/ProviderAccountRegistrationPage";
 import {ProductsPage} from "./pages/ProductsPage";
 import {RepairsPage} from "./pages/RepairsPage";
 import {DocumentsPage} from "./pages/DocumentsPage";
@@ -14,7 +15,7 @@ import {AssistantPage} from "./pages/AssistantPage";
 import {AdminDashboardPage,AdminProvidersPage,ComplaintsPage,ProviderDashboardPage,ProviderRegistrationPage,ProviderTechniciansPage,ProviderRequestsPage,ProviderQuotationsPage,ProviderJobsPage,ProviderInspectionsPage} from "./pages/ProviderPages";
 function RoleHome(){const {role}=useAuth();return <Navigate to={role==="PROVIDER"?"/provider":role==="ADMIN"?"/admin":"/"} replace/>;}
 export default function App(){return <Routes>
- <Route path="/login" element={<LoginPage/>}/><Route path="/register" element={<RegisterPage/>}/>
+ <Route path="/login" element={<LoginPage/>}/><Route path="/register" element={<RegisterPage/>}/><Route path="/register/provider" element={<ProviderAccountRegistrationPage/>}/>
  <Route element={<ProtectedRoute roles={["CUSTOMER"]}/>}><Route element={<AppShell/>}>
   <Route path="/" element={<DashboardPage/>}/>
   <Route path="/products" element={<ProductsPage/>}/><Route path="/documents" element={<DocumentsPage/>}/>

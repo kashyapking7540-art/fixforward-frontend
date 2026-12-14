@@ -20,6 +20,7 @@ export interface IdentityTokenResponse { accessToken:string; tokenType:string; e
 export interface CustomerProfile { email:string; role:string; }
 export const identityApi = {
   register: (input:{fullName:string;email:string;password:string;phoneNumber?:string}) => apiRequest<{message:string;email:string;role:string}>("/api/v1/identity/register",{method:"POST",body:JSON.stringify(input)}),
+  registerProvider: (input:{fullName:string;email:string;password:string;phoneNumber?:string}) => apiRequest<{message:string;email:string;role:string}>("/api/v1/identity/register/provider",{method:"POST",body:JSON.stringify(input)}),
   login: (input:{email:string;password:string}) => apiRequest<IdentityTokenResponse>("/api/v1/identity/login",{method:"POST",body:JSON.stringify(input)}),
   profile: (token:string) => apiRequest<CustomerProfile>("/api/v1/identity/customer/me",{},token)
 };

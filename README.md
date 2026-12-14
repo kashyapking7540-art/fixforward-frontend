@@ -38,6 +38,14 @@ The development server runs on http://localhost:5173.
 
 Set VITE_API_BASE_URL to the API Gateway base URL. The current default is http://localhost:8086. The Gateway exposes the documented service paths, including customer-authenticated AI conversation routes. Configure `AI_SERVICE_URL=http://ai-service:8084` (or the local AI Service address) on the Gateway. Each downstream service must be running and configured before customer workflows can be considered integrated.
 
+## Provider signup
+
+New providers can create a provider login at `/register/provider` or from the
+provider signup link on the login and customer registration pages. After
+signing in, they must submit a business profile from the Provider workspace.
+The profile starts pending administrator verification. Administrator accounts
+are provisioned separately and cannot be self-registered.
+
 ## Quality checks
 
 ```bash
