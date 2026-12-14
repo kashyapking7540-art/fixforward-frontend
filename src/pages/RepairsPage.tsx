@@ -22,6 +22,13 @@ export function RepairsPage() {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const [selected,setSelected]=useState<RepairRequestRecord|null>(null);
+  const assessmentSummary=selected?.aiAssessment?.summary;
+  const possibleCauses=assessmentSummary?.possibleCauses??[];
+  const troubleshootingGuidance=assessmentSummary?.troubleshootingGuidance??[];
+  const recommendedNextSteps=assessmentSummary?.recommendedNextSteps??[];
+  const safetyWarnings=assessmentSummary?.safetyWarnings??[];
+  const missingInformation=assessmentSummary?.missingInformation??[];
+  const followUpQuestions=assessmentSummary?.followUpQuestions??[];
 
   const load=useCallback(async()=>{
     if(!token)return;
@@ -119,7 +126,7 @@ export function RepairsPage() {
         {loading?<p className="muted">Loading requests…</p>:requests.length===0?<div className="empty-state compact"><h3>No repair requests yet</h3><p>Submitted requests will appear here after the service confirms them.</p></div>:
         <div className="history-list">{requests.map(request=><article key={request.id}>
           <strong>{request.status}</strong><span>{request.faultDetails.faultDescription}</span><small>{new Date(request.createdAt).toLocaleString()}</small>
-          <button className="text-button" onClick={()=>void openRequest(request.id)}>View details</button>
+          <button className="text-button" onClick={()=>void openRequest(request.id)}>{request.aiAssessment?"View AI assessment":"View details"}</button>
         </article>)}</div>}
         <div className="booking-progress-section">
           <div className="panel-heading"><h2>Bookings and repair progress</h2><span className="muted">{bookings.length} booking(s)</span></div>
@@ -140,7 +147,26 @@ export function RepairsPage() {
     {selected&&<section className="panel passport-panel"><p className="eyebrow">REPAIR REQUEST DETAILS</p><h2>{selected.faultDetails.faultDescription}</h2>
       <div className="passport-grid"><div><span>Status</span><strong>{selected.status}</strong></div><div><span>Product ID</span><strong>{selected.productId}</strong></div><div><span>Error code</span><strong>{selected.faultDetails.errorCode||"Not provided"}</strong></div><div><span>Attachments</span><strong>{selected.attachmentDocumentIds.length}</strong></div></div>
       <p>{selected.faultDetails.additionalInformation||"No additional information provided."}</p>
+      {assessmentSummary?.faultSummary?
+        <section className="assessment-summary" aria-labelledby="assessment-summary-title">
+          <div className="panel-heading"><div><p className="eyebrow">AI REPAIR ASSESSMENT</p><h3 id="assessment-summary-title">Preliminary assessment</h3></div><span className="status-chip">{assessmentSummary.urgency?assessmentSummary.urgency.replaceAll("_"," "):"URGENCY UNKNOWN"}</span></div>
+          <p className="assessment-fault-summary">{assessmentSummary.faultSummary}</p>
+          {possibleCauses.length>0&&<div className="assessment-list"><h4>Possible causes (unconfirmed)</h4><ul>{possibleCauses.map((cause,index)=><li key={index}><strong>{cause.cause}</strong><span>{cause.reasoning}</span></li>)}</ul></div>}
+          {troubleshootingGuidance.length>0&&<AssessmentList title="Troubleshooting guidance" items={troubleshootingGuidance}/>}
+          {recommendedNextSteps.length>0&&<AssessmentList title="Recommended next steps" items={recommendedNextSteps}/>}
+          {safetyWarnings.length>0&&<AssessmentList title="Safety warnings" items={safetyWarnings}/>}
+          {missingInformation.length>0&&<AssessmentList title="Information still needed" items={missingInformation}/>}
+          {followUpQuestions.length>0&&<AssessmentList title="Questions to help refine the assessment" items={followUpQuestions}/>}
+          {assessmentSummary.uncertaintyNotes&&<p className="muted assessment-uncertainty">{assessmentSummary.uncertaintyNotes}</p>}
+          {typeof assessmentSummary.confidence==="number"&&<p className="muted assessment-confidence">AI confidence: {Math.round(assessmentSummary.confidence*100)}% — this is not diagnostic certainty.</p>}
+          <p className="assessment-disclaimer">AI-generated and advisory only. Possible causes are unconfirmed; do not use this summary as a substitute for a qualified technician’s inspection.</p>
+        </section>:
+        <div className="assessment-pending" role="status">{selected.status==="PENDING"||selected.status==="RETRYING"?"The AI assessment is still processing. Refresh your repair requests later to check for the summary.":selected.status==="FAILED"?"The AI assessment could not be completed, so no summary is available.":"The AI assessment summary is not available for this request."}</div>}
       <p className="muted">Request {selected.id}. Matching is controlled by the backend and cannot begin until the mandatory AI assessment succeeds.</p>
     </section>}
   </section>;
+}
+
+function AssessmentList({title,items}:{title:string;items:string[]}) {
+  return <div className="assessment-list"><h4>{title}</h4><ul>{items.map((item,index)=><li key={index}>{item}</li>)}</ul></div>;
 }

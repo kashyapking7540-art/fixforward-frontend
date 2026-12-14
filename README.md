@@ -10,7 +10,7 @@ Customer-facing React application for FixForward, built using React, TypeScript,
 - Customer dashboard and navigation for products, documents, repair requests, quotations, lifecycle decisions and AI assistant.
 - Product Passport registration and history views.
 - Invoice/warranty upload, OCR extraction, customer-confirmed extraction review and private document download.
-- Repair request submission, repair attachments and customer request-history detail.
+- Repair request submission, repair attachments, customer request-history detail and AI assessment summaries.
 - Quotation comparison, itemised totals, AI analysis and customer acceptance.
 - Lifecycle assessment creation and customer-owned AI explanation.
 - Typed API client with consistent network and HTTP error handling.

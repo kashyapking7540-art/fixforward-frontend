@@ -24,6 +24,7 @@ describe("customer repair and booking progress",()=>{
     vi.clearAllMocks();
     products.list.mockResolvedValue([]);
     repairs.list.mockResolvedValue([]);
+    bookings.customerBookings.mockResolvedValue([]);
     documents.list.mockResolvedValue([]);
   });
   afterEach(()=>cleanup());
@@ -48,6 +49,59 @@ describe("customer repair and booking progress",()=>{
     render(<RepairsPage/>);
     expect(await screen.findByRole("alert")).toHaveTextContent("Booking Service unavailable");
     expect(screen.queryByText("CONFIRMED")).not.toBeInTheDocument();
+  });
+
+  it("displays the persisted customer AI assessment in repair details",async()=>{
+    const request={
+      id:"repair-1",customerId:"customer-1",productId:"product-1",status:"READY_FOR_MATCHING",
+      requestedAppointmentStart:null,requestedAppointmentEnd:null,attachmentDocumentIds:[],
+      faultDetails:{id:"fault-1",faultDescription:"Washer will not drain"},
+      aiAssessment:{
+        assessmentId:"assessment-1",schemaVersion:"2",generatedAt:"2026-12-14T08:00:00Z",
+        summary:{
+          faultSummary:"The washer may have a restricted drain path.",
+          possibleCauses:[{cause:"Blocked filter",reasoning:"Debris can restrict drainage.",confidence:0.8}],
+          urgency:"MODERATE",troubleshootingGuidance:["Check the drain filter."],
+          missingInformation:[],followUpQuestions:[],recommendedNextSteps:["Arrange an inspection."],
+          safetyWarnings:["Disconnect power before inspection."],confidence:0.8,
+          uncertaintyNotes:"An on-site inspection is required."
+        }
+      },
+      createdAt:"2026-12-14T08:00:00Z",updatedAt:"2026-12-14T08:00:00Z"
+    };
+    repairs.list.mockResolvedValue([request]);
+    repairs.get.mockResolvedValue(request);
+
+    render(<RepairsPage/>);
+    fireEvent.click(await screen.findByRole("button",{name:"View AI assessment"}));
+
+    expect(await screen.findByRole("heading",{name:"Preliminary assessment"})).toBeInTheDocument();
+    expect(screen.getByText("The washer may have a restricted drain path.")).toBeInTheDocument();
+    expect(screen.getByText("Blocked filter")).toBeInTheDocument();
+    expect(screen.getByText("Disconnect power before inspection.")).toBeInTheDocument();
+    expect(screen.getByText(/AI-generated and advisory only/)).toBeInTheDocument();
+    expect(repairs.get).toHaveBeenCalledWith("repair-1","customer-test-token");
+  });
+
+  it("explains that an assessment is pending instead of showing invented content",async()=>{
+    repairs.list.mockResolvedValue([{
+      id:"repair-pending",customerId:"customer-1",productId:"product-1",status:"PENDING",
+      requestedAppointmentStart:null,requestedAppointmentEnd:null,attachmentDocumentIds:[],
+      faultDetails:{id:"fault-pending",faultDescription:"Dishwasher is noisy"},
+      aiAssessment:null,createdAt:"2026-12-14T08:00:00Z",updatedAt:"2026-12-14T08:00:00Z"
+    }]);
+    repairs.get.mockResolvedValue({
+      id:"repair-pending",customerId:"customer-1",productId:"product-1",status:"PENDING",
+      requestedAppointmentStart:null,requestedAppointmentEnd:null,attachmentDocumentIds:[],
+      faultDetails:{id:"fault-pending",faultDescription:"Dishwasher is noisy"},
+      aiAssessment:null,createdAt:"2026-12-14T08:00:00Z",updatedAt:"2026-12-14T08:00:00Z"
+    });
+
+    render(<RepairsPage/>);
+    fireEvent.click(await screen.findByRole("button",{name:"View details"}));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("The AI assessment is still processing.");
+    expect(screen.queryByText("Preliminary assessment")).not.toBeInTheDocument();
   });
 
   it("submits the selected future appointment window as ISO instants",async()=>{

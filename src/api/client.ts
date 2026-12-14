@@ -79,8 +79,32 @@ export interface RepairRequestRecord {
   requestedAppointmentEnd:string|null;
   attachmentDocumentIds:string[];
   faultDetails:{id:string;faultDescription:string;errorCode?:string|null;additionalInformation?:string|null};
+  aiAssessment?:RepairAssessmentRecord|null;
   createdAt:string;
   updatedAt:string;
+}
+export interface RepairAssessmentPossibleCause {
+  cause:string;
+  reasoning:string;
+  confidence:number;
+}
+export interface RepairAssessmentSummary {
+  faultSummary:string;
+  possibleCauses:RepairAssessmentPossibleCause[];
+  urgency:string;
+  troubleshootingGuidance:string[];
+  missingInformation:string[];
+  followUpQuestions:string[];
+  recommendedNextSteps:string[];
+  safetyWarnings:string[];
+  confidence:number;
+  uncertaintyNotes:string;
+}
+export interface RepairAssessmentRecord {
+  assessmentId:string;
+  schemaVersion:string;
+  generatedAt:string;
+  summary:Partial<RepairAssessmentSummary>;
 }
 export interface CreateRepairRequestInput {
   productId:string;
