@@ -83,7 +83,8 @@ The shared frontend also includes role-aware provider and administrator workspac
 - Itemised quotation submission through Quotation Service.
 - Appointment scheduling, technician assignment and inspection records for known booking/job IDs.
 - Admin provider dashboard and provider verification decisions.
-- Explicit contract-gap screens for the provider request inbox, booking/job queues and complaints/disputes; these are not simulated.
+- Customer complaint submission and an administrator complaints/disputes review workflow.
+- Explicit contract-gap screens remain for any provider request and booking/job operations not exposed by their backend contracts.
 
 Portal roles are selected from the Identity login response. Customer, provider and admin route groups are separated by role guards, while each backend service remains responsible for authoritative authorization.
 

@@ -288,7 +288,20 @@ export interface TechnicianSkillRecord {
   yearsExperience:number|null;
 }
 export interface ProviderServiceAreaRecord {id:string;city:string;state:string;postalCode?:string|null;active:boolean;}
+export interface ComplaintRecord {
+  id:string; customerId:string; subject:string; description:string;
+  relatedBookingId?:string|null; status:"OPEN"|"IN_REVIEW"|"RESOLVED"|"REJECTED";
+  resolution?:string|null; createdAt:string; updatedAt:string;
+}
 export interface WeeklyAvailabilityRecord {intervals:{dayOfWeek:number;startTime:string;endTime:string}[];}
+export const complaintApi = {
+  create:(input:{subject:string;description:string;relatedBookingId?:string},token:string)=>
+    apiRequest<ComplaintRecord>("/api/v1/complaints",{method:"POST",body:JSON.stringify(input)},token),
+  list:(token:string)=>apiRequest<ComplaintRecord[]>("/api/v1/complaints",{},token),
+  get:(id:string,token:string)=>apiRequest<ComplaintRecord>("/api/v1/complaints/"+encodeURIComponent(id),{},token),
+  update:(id:string,input:{status:ComplaintRecord["status"];resolution?:string},token:string)=>
+    apiRequest<ComplaintRecord>("/api/v1/complaints/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify(input)},token)
+};
 export const providerApi = {
   me:(token:string)=>apiRequest<{providerId:string}>("/api/providers/me",{},token),
   get:(id:string,token:string)=>apiRequest<ProviderProfileRecord>("/api/providers/"+encodeURIComponent(id),{},token),
