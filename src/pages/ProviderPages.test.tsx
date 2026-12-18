@@ -21,7 +21,26 @@ describe("R9 provider and admin workflows",()=>{
   await screen.findByText("Booking booking-1");
   expect(screen.getByText(/INSPECTION_IN_PROGRESS · job-1/i)).toBeInTheDocument();
  });
- it("clearly marks complaints and disputes as blocked by a missing backend contract",()=>{render(<MemoryRouter><ComplaintsPage/></MemoryRouter>);expect(screen.getByText(/Backend contract required/i)).toBeInTheDocument();});
+ it("lists and resolves complaints and disputes",async()=>{
+  const fetchMock=vi.spyOn(globalThis,"fetch").mockImplementation(async(input,init)=>{
+   const url=String(input);
+   if(url.endsWith("/api/v1/complaints/complaint-1")&&init?.method==="PUT"){
+    return new Response(JSON.stringify({id:"complaint-1",customerId:"customer@example.com",subject:"Service dispute",description:"Technician arrived late",status:"RESOLVED",resolution:"Refund approved",createdAt:"2026-12-12T00:00:00Z",updatedAt:"2026-12-12T00:00:00Z"}),{status:200,headers:{"Content-Type":"application/json"}});
+   }
+   if(url.endsWith("/api/v1/complaints")){
+    return new Response(JSON.stringify([{id:"complaint-1",customerId:"customer@example.com",subject:"Service dispute",description:"Technician arrived late",status:"OPEN",createdAt:"2026-12-12T00:00:00Z",updatedAt:"2026-12-12T00:00:00Z"}]),{status:200,headers:{"Content-Type":"application/json"}});
+   }
+   return new Response("{}",{status:200,headers:{"Content-Type":"application/json"}});
+  });
+  render(<MemoryRouter><ComplaintsPage/></MemoryRouter>);
+  await screen.findByText("Service dispute");
+  fireEvent.click(screen.getByRole("button",{name:"Review"}));
+  fireEvent.change(screen.getByLabelText("Resolution"),{target:{value:"Refund approved"}});
+  fireEvent.change(screen.getByLabelText("Status"),{target:{value:"RESOLVED"}});
+  fireEvent.click(screen.getByRole("button",{name:"Update complaint"}));
+  await screen.findByText("Complaint updated.");
+  expect(fetchMock.mock.calls.some(([url,init])=>String(url).endsWith("/api/v1/complaints/complaint-1")&&init?.method==="PUT")).toBe(true);
+ });
  it("submits itemised provider quotations without trusting client-supplied identities",async()=>{
   const fetchMock=vi.spyOn(globalThis,"fetch").mockResolvedValue(new Response(JSON.stringify({id:"quote-1",status:"SUBMITTED"}),{status:201,headers:{"Content-Type":"application/json"}}));
   render(<ProviderQuotationsPage/>);

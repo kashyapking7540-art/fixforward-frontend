@@ -36,7 +36,7 @@ npm run dev
 
 The development server runs on http://localhost:5173.
 
-Set VITE_API_BASE_URL to the API Gateway base URL. The current default is http://localhost:8086. The Gateway exposes the documented service paths, including customer-authenticated AI conversation routes. Configure `AI_SERVICE_URL=http://ai-service:8084` (or the local AI Service address) on the Gateway. Each downstream service must be running and configured before customer workflows can be considered integrated.
+For local development, `VITE_API_BASE_URL` defaults to `http://localhost:8086`. In the full Docker Compose profile, it is set to an empty value so the browser uses same-origin API paths; the frontend Nginx server forwards `/api/` and `/oauth2/` to the API Gateway over the Compose network. The Gateway exposes the documented service paths, including customer-authenticated AI conversation routes. Configure `AI_SERVICE_URL=http://ai-service:8084` (or the local AI Service address) on the Gateway. Each downstream service must be running and configured before customer workflows can be considered integrated.
 
 ## Provider signup
 
@@ -63,7 +63,7 @@ docker build --build-arg VITE_API_BASE_URL=http://localhost:8086 -t fixforward-c
 docker run --rm -p 8089:80 fixforward-customer-portal:local
 ```
 
-Open http://localhost:8089. Configure `VITE_API_BASE_URL` at image build time using the Docker build argument. Its default is `http://localhost:8086`, matching the API Gateway's default port.
+Open http://localhost:8089. When running this image independently, configure `VITE_API_BASE_URL` at build time with the Docker build argument. Its default is `http://localhost:8086`, matching the API Gateway's default port. The Compose full profile overrides it for the Nginx-to-Gateway reverse proxy.
 
 This is a local development/test image only. Production deployment and hosting are out of scope.
 
@@ -83,7 +83,8 @@ The shared frontend also includes role-aware provider and administrator workspac
 - Itemised quotation submission through Quotation Service.
 - Appointment scheduling, technician assignment and inspection records for known booking/job IDs.
 - Admin provider dashboard and provider verification decisions.
-- Explicit contract-gap screens for the provider request inbox, booking/job queues and complaints/disputes; these are not simulated.
+- Customer complaint submission and an administrator complaints/disputes review workflow.
+- Explicit contract-gap screens remain for any provider request and booking/job operations not exposed by their backend contracts.
 
 Portal roles are selected from the Identity login response. Customer, provider and admin route groups are separated by role guards, while each backend service remains responsible for authoritative authorization.
 
